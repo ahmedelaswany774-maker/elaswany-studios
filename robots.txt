@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: http://elaswanystudios.dpdns.org/sitemap.xml
