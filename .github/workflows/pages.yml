@@ -1,0 +1,36 @@
+name: Deploy site to Cloudflare Pages
+
+# The site is static. Netlify stopped deploying on 12 Dec 2026 (account credit
+# usage exceeded) and kept serving a stale build, so the live page is now
+# Cloudflare Pages at elaswanystudios.pages.dev.
+#
+# Wrangler is the path that works: a direct API multipart upload produced a
+# deployment whose files were empty and every page answered 500.
+#
+# After every deploy, open the live page. "Pushed" is not "published".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy . --project-name=elaswanystudios --branch=main --commit-dirty=true
+      - name: Report the live URL
+        run: echo "deployed -> https://elaswanystudios.pages.dev"
